@@ -53,8 +53,9 @@ smoke() (
     pure-wasm-csv-skills/assets/csv.wasm profile data/example.csv \
     -f json -o output/profile.json </dev/null
   require_files "$tmp/output/profile.json"
-  jq -e '.file_info.rows == 2 and .file_info.columns == 2 and
-         .columns.units.null_count == 1' "$tmp/output/profile.json" >/dev/null ||
+  jq -se 'length == 1 and (.[0] |
+          .file_info.rows == 2 and .file_info.columns == 2 and
+          .columns.units.null_count == 1)' "$tmp/output/profile.json" >/dev/null ||
     fail 'Unexpected CSV profile'
   echo 'CSV profile: OK'
 
@@ -63,9 +64,10 @@ smoke() (
     portable-pii-wasm/assets/pii.wasm anonymize data/ticket.txt \
     --preset=customer_support '--replacement=<PII>' --format=json --report=safe \
     </dev/null > "$tmp/redacted.json"
-  jq -e '.text == "Contact <PII>\n" and
-         [.findings[].entity_type] == ["EMAIL_ADDRESS"] and
-         (tostring | contains("sample@example.invalid") | not)' \
+  jq -se 'length == 1 and (.[0] |
+          .text == "Contact <PII>\n" and
+          [.findings[].entity_type] == ["EMAIL_ADDRESS"] and
+          (tostring | contains("sample@example.invalid") | not))' \
     "$tmp/redacted.json" >/dev/null || fail 'Unexpected PII redaction or unsafe report'
   echo 'PII redaction: OK'
 )
