@@ -11,8 +11,10 @@ and inspect those outputs before trusting or importing the data elsewhere.
 
 ## Quick Start
 
-Resolve the bundled artifact relative to this skill directory. Examples assume
-`data/` contains input files and `output/` is for generated artifacts:
+From the checkout root use the path below; after installation set `wasm` to
+`assets/csv.wasm` under the installed skill. Preopens may permit writes:
+put only a disposable input copy in `data/` and create a separate empty
+`output/` for generated artifacts.
 
 ```sh
 wasm=pure-wasm-csv-skills/assets/csv.wasm

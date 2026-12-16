@@ -12,19 +12,20 @@ inputs.
 
 ## Quick Start
 
-Resolve the bundled artifact relative to this skill directory. Examples assume
-`data/` contains inputs and `output/` is for generated reports or redacted
-copies:
+From the checkout root use the path below; after installation set `wasm` to
+`assets/pii.wasm` under the installed skill. Preopens may permit writes:
+put only a disposable input copy in `data/`. For file outputs, create a
+separate empty `output/` and map it with `--dir ./output::output`.
 
 ```sh
 wasm=portable-pii-wasm/assets/pii.wasm
-wasmtime run --dir ./data::data --dir ./output::output \
+wasmtime run --dir ./data::data \
   "$wasm" check data/ticket.txt --preset=customer_support \
   --format=json --report=safe
 ```
 
-Every path passed to the module is a guest path under an explicit runtime
-preopen. There is no ambient filesystem access.
+`check` can exit nonzero on findings. Inspect the safe report before
+distinguishing a blocked share from a runtime error.
 
 ## Runtime Fallback
 
